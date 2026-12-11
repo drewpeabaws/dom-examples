@@ -28,6 +28,7 @@
 
   <div>
     <button id="updateDetails">Update details</button>
+    <output id="selection">No animal selected</output>
   </div>
 
   <script>
@@ -55,6 +56,17 @@
       cancelButton.addEventListener('click', function() {
         dialog.close('animalNotChosen');
         openCheck(dialog);
+      });
+
+      // Add submit listener to update output
+      dialog.querySelector("form").addEventListener("submit", function(event) {
+        const favAnimal = document.getElementById('favAnimal');
+        const output = document.getElementById('selection');
+        if (favAnimal.value) {
+          output.textContent = favAnimal.value;
+        } else {
+          output.textContent = "No animal selected";
+        }
       });
 
     })();
