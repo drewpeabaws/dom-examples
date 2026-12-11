@@ -36,6 +36,8 @@
       const updateButton = document.getElementById('updateDetails');
       const cancelButton = document.getElementById('cancel');
       const dialog = document.getElementById('favDialog');
+      const favAnimalSelect = document.getElementById('favAnimal');
+      const output = document.getElementById('selection');
       dialog.returnValue = 'favAnimal';
 
       function openCheck(dialog) {
@@ -50,6 +52,10 @@
       updateButton.addEventListener('click', function() {
         dialog.showModal();
         openCheck(dialog);
+        const lastConfirmedAnimal = localStorage.getItem('lastConfirmedAnimal');
+        if (lastConfirmedAnimal) {
+          favAnimalSelect.value = lastConfirmedAnimal;
+        }
       });
 
       // Form cancel button closes the dialog box
@@ -58,14 +64,32 @@
         openCheck(dialog);
       });
 
-      // Add submit listener to update output
+      // Add submit listener to update output and save the selection
       dialog.querySelector("form").addEventListener("submit", function(event) {
-        const favAnimal = document.getElementById('favAnimal');
-        const output = document.getElementById('selection');
-        if (favAnimal.value) {
-          output.textContent = favAnimal.value;
+        event.preventDefault();
+        const favAnimal = favAnimalSelect.value;
+        if (favAnimal) {
+          output.textContent = favAnimal;
+          localStorage.setItem('lastConfirmedAnimal', favAnimal);
         } else {
           output.textContent = "No animal selected";
+        }
+        dialog.close(favAnimal);
+        openCheck(dialog);
+      });
+
+      // Add cancel event listener to clear the selection if the dialog is closed without confirmation
+      dialog.addEventListener('cancel', function(event) {
+        if (event.returnValue === 'animalNotChosen') {
+          favAnimalSelect.value = '';
+        }
+      });
+
+      // Add showing event listener to restore the last confirmed selection
+      dialog.addEventListener('showing', function() {
+        const lastConfirmedAnimal = localStorage.getItem('lastConfirmedAnimal');
+        if (lastConfirmedAnimal) {
+          favAnimalSelect.value = lastConfirmedAnimal;
         }
       });
 
