@@ -38,30 +38,17 @@
       const dialog = document.getElementById('favDialog');
       const favAnimalSelect = document.getElementById('favAnimal');
       const output = document.getElementById('selection');
-      dialog.returnValue = 'favAnimal';
-
-      function openCheck(dialog) {
-        if(dialog.open) {
-          console.log('Dialog open');
-        } else {
-          console.log('Dialog closed');
-        }
-      }
+      let lastConfirmedAnimal = '';
 
       // Update button opens a modal dialog
       updateButton.addEventListener('click', function() {
+        favAnimalSelect.value = lastConfirmedAnimal;
         dialog.showModal();
-        openCheck(dialog);
-        const lastConfirmedAnimal = localStorage.getItem('lastConfirmedAnimal');
-        if (lastConfirmedAnimal) {
-          favAnimalSelect.value = lastConfirmedAnimal;
-        }
       });
 
       // Form cancel button closes the dialog box
       cancelButton.addEventListener('click', function() {
         dialog.close('animalNotChosen');
-        openCheck(dialog);
       });
 
       // Add submit listener to update output and save the selection
@@ -70,32 +57,16 @@
         const favAnimal = favAnimalSelect.value;
         if (favAnimal) {
           output.textContent = favAnimal;
-          localStorage.setItem('lastConfirmedAnimal', favAnimal);
+          lastConfirmedAnimal = favAnimal;
         } else {
           output.textContent = "No animal selected";
+          lastConfirmedAnimal = '';
         }
-        dialog.close(favAnimal);
-        openCheck(dialog);
-      });
-
-      // Add cancel event listener to clear the selection if the dialog is closed without confirmation
-      dialog.addEventListener('cancel', function(event) {
-        if (event.returnValue === 'animalNotChosen') {
-          favAnimalSelect.value = '';
-        }
-      });
-
-      // Add showing event listener to restore the last confirmed selection
-      dialog.addEventListener('showing', function() {
-        const lastConfirmedAnimal = localStorage.getItem('lastConfirmedAnimal');
-        if (lastConfirmedAnimal) {
-          favAnimalSelect.value = lastConfirmedAnimal;
-        }
+        dialog.close();
       });
 
     })();
   </script>
-
 
 </body>
 
